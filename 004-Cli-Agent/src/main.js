@@ -1,5 +1,6 @@
 import { getApiKey, getSettingFiles, saveApiKey } from "./utils/file.utils.js";
 import rl from "./utils/readline.js";
+import initGraph from "./ai/graph/graph.js";
 
 async function main() {
   const settings = await getSettingFiles();
@@ -19,7 +20,9 @@ async function main() {
     return main();
   }
 
-  const apiKey = response.apikey;
+  const apiKey = response.apiKey;
+
+  await initGraph();
 
   rl.close();
 }

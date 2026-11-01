@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import axios from "axios";
 import { CONFIG_DIR, HOME_DIR } from "./constant.js";
 
 export async function getSettingFiles() {
@@ -50,13 +51,13 @@ export async function getApiKey() {
       "https://generativelanguage.googleapis.com/v1beta/openai/models",
       {
         headers: {
-          Authorization: `Bearer ${apikey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
       },
     );
 
     return {
-      apikey,
+      apiKey,
     };
   } catch (error) {
     return {
