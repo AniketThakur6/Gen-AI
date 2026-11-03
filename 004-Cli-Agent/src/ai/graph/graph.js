@@ -1,7 +1,7 @@
 import { StateGraph, START, END } from "@langchain/langgraph";
 import { HumanMessage, SystemMessage } from "langchain";
-import { LLMNode } from "./node.js";
-import rl from "../../../utils/readline.js";
+import { LLMNode, ToolNode } from "./node.js";
+import rl from "../../utils/readline.js";
 import * as z from "zod";
 
 const stateFormat = z.object({
@@ -10,14 +10,28 @@ const stateFormat = z.object({
 
 const graph = new StateGraph(stateFormat)
   .addNode("LLMNode", LLMNode)
+  .addNode("ToolNode", ToolNode)
   .addEdge(START, "LLMNode")
-  .addEdge("LLMNode", END)
+  .addEdge("ToolNode","LLMNode")
+  .addConditionalEdges( 
+    "LLMNode",
+    (state) => {
+      const lastMessage = state.messages[state.messages.length - 1];
+
+      if (lastMessage.tool_calls && lastMessage.tool_calls.length > 0) return "ToolNode";
+
+      return "__end__";
+    },
+    ["ToolNode", "__end__"],
+  )
   .compile();
 
-let messages = [new SystemMessage(`
+let messages = [
+  new SystemMessage(`
   - You always respond under 10 words.
   - This is the absolute path ${process.cwd()}
-  `)];
+  `),
+];
 
 export default async function initGraph() {
   while (true) {
